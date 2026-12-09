@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { onBeforeMount } from 'vue';
+import { onBeforeMount, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import myAxios from '../../api/myAxios';
+
+// ――――――――――――――――――――――――
+// vue 데이터 바인딩
+// ――――――――――――――――――――――――
+// const posts = ref(초기값);
+const posts = ref([]);
+
+// ――――――――――――――――――――――――
+// const page = ref(0);
+const nextPage = ref(0);
+const hasNext = ref(true);
 
 // ――――――――――――――――――――――――
 // 서버와 통신하는 함수 선언
@@ -9,7 +20,18 @@ import myAxios from '../../api/myAxios';
 // async 는 함수 레벨에 작성을 해줘야 함.
 const getPagination = async ()=>{
   try{
-    const response = await myAxios.get('/api/posts');
+    const params = {
+      page: nextPage.value,
+    };
+    
+    // {params}라고 객체를 적은 형태 = params(키):params(값)와 동일 / -> 키와 값의 이름이 같을 때 값을 생략 가능!
+    const response = await myAxios.get('/api/posts', {params});
+    // script에서 데이터 바인딩한 ref()객체 안의 값에 접근을 하기 위해서 .value를 입력하는 것임.
+    // posts.value = response.data.payload.posts; -> 해당 코드로 작성하면 데이터가 대체됨.
+    posts.value.push(...response.data.payload.posts);
+    nextPage.value = response.data.payload.page + 1; // page++가 작동하지 않는 이유 : page가 DB에서 받아오는 객체이기에 증감 연사자 먹히지 않는 것임.
+    hasNext.value = response.data.payload.hasNext;
+
     console.log(response);
   } catch (error) {
     console.error(error);
@@ -21,9 +43,6 @@ const getPagination = async ()=>{
 // ――――――――――――――――――――――――
 // beforeMount 상태에서 훅을 할 때
 onBeforeMount(getPagination);
-
-
-
 </script>
 
 <!-- ―――――――――――――――――――――――― -->
@@ -33,33 +52,31 @@ onBeforeMount(getPagination);
   <main class="page">
     <div class="post-grid">
       <!-- 상세 페이지 경로 : 레스트풀한 네이밍을 할 때 접근하고 싶은 기능 or 자원의 명칭을 복수형(ex. posts) / 하나의 페이지를 볼 수 있는 세그먼트 파라미트를 넣는데 주로 PK를 이용 -->
-      <RouterLink class="post-thumb" to="/posts/1">
-        <img src="" alt="">
-      </RouterLink>
-       <RouterLink class="post-thumb" to="/posts/2">
-        <img src="" alt="">
-      </RouterLink>
-       <RouterLink class="post-thumb" to="/posts/3">
-        <img src="" alt="">
-      </RouterLink>
-       <RouterLink class="post-thumb" to="/posts/4">
-        <img src="" alt="">
-      </RouterLink>
-       <RouterLink class="post-thumb" to="/posts/5">
-        <img src="" alt="">
-      </RouterLink>
-       <RouterLink class="post-thumb" to="/posts/6">
-        <img src="" alt="">
-      </RouterLink>
+       <!-- <div v-for="내용값(주로 객체의 단수형 사용) in 반복을 돌릴 객체" :key="루프처리를 할 때 겹치지 않는 고유한 id를 부여함으로써 분류하기 위한 값(주로 pk를 부여함)"> -->
+       <div v-for="post in posts" :key="post.id">
+        <!-- vue에서는 동적으로 변화하는 부분이 있으면 속성명 앞에 항상 :을 붙여주는 규칙이 있음. -->
+        <!-- `${post.id}` => 앞에 /posts가 고정이고 뒤에 부분이 변화하는 값인데, `${}`은 (문자열)합치기 위해서 사용하는 것임. -->
+        <!-- "/posts/" + post.id; 이 형태가 위에 형태랑 같은 작용을 하는 것이라고 보면 됨. -->
+         <RouterLink class="post-thumb" :to="`/posts/${post.id}`">
+          <!-- :alt에 실제 서비스에는 대체 이미지를 활용하며, 이는 프론트에서 작업을 한다고 함. -->
+          <img :src="post.image" :alt="post.id">
+
+         </RouterLink>
+       </div>
     </div>
     <div class="more">
-      <button class="btn btn-outline">더 보기</button>
+      <button
+      v-if="hasNext"
+      class="btn btn-outline"
+      @click="getPagination()"
+      >더 보기</button>
     </div>
   </main>
 </template>
 
-<style scoped>
+<!-- ―――――――――――――――――――――――― -->
 
+<style scoped>
 .post-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
