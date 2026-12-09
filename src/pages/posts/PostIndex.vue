@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<!-- <script setup lang="ts"> : 2026.12.09 수정 -->
+<script setup>
 import { onBeforeMount, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import myAxios from '../../api/myAxios';
