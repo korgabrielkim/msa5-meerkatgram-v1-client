@@ -1,8 +1,13 @@
-<script setup lang="ts">
+<script setup>
 import { onBeforeMount, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import myAxios from '../../api/myAxios';
+import loadFailedImg from '../../assets/common/load-failed.png';
 
+const handleLoadImageError = (event) => {
+  event.target.onerror = null; // 대체 이미지도 실패할 경우, 무한루프 방지하는 코드.
+  event.target.src = loadFailedImg;
+}
 // ――――――――――――――――――――――――
 // vue 데이터 바인딩
 // ――――――――――――――――――――――――
@@ -38,6 +43,7 @@ const getPagination = async ()=>{
   }
 }
 
+
 // ――――――――――――――――――――――――
 // 라이플 사이클 훅스
 // ――――――――――――――――――――――――
@@ -59,7 +65,9 @@ onBeforeMount(getPagination);
         <!-- "/posts/" + post.id; 이 형태가 위에 형태랑 같은 작용을 하는 것이라고 보면 됨. -->
          <RouterLink class="post-thumb" :to="`/posts/${post.id}`">
           <!-- :alt에 실제 서비스에는 대체 이미지를 활용하며, 이는 프론트에서 작업을 한다고 함. -->
-          <img :src="post.image" :alt="post.id">
+          <img :src="post.image || loadFailedImg"
+          :alt="`${post.id}번 이미지`"
+          @error="handleLoadImageError" >
 
          </RouterLink>
        </div>
