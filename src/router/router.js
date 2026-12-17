@@ -3,6 +3,7 @@ import CustomError from "../pages/errors/CustomError.vue";
 import PostIndex from "../pages/posts/PostIndex.vue";
 import Login from "../pages/auth/Login.vue";
 import SignUp from "../pages/users/SignUp.vue";
+import PostShow from "../pages/posts/PostShow.vue";
 
 const routes = [
   {
@@ -31,6 +32,13 @@ const routes = [
   {
     path: '/posts', // 라우팅 경로 설정
     component: PostIndex, //해당 경로로 이동할 때 렌더링할 컴포넌트 지정
+  },
+    // ――――――――――――――――――――――――
+  // 게시글 상세 관련
+  // ――――――――――――――――――――――――
+ {
+    path: '/posts/:id', // 세그먼트 파라미터를 사용하려면 :키로 시작해야함.(포스트맨 사용법이랑 동일)
+    component: PostShow,
   },
   // ――――――――――――――――――――――――
   // 에러 관련
