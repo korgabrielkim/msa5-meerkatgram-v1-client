@@ -1,8 +1,10 @@
 <script setup>
 import { RouterLink, useRouter } from 'vue-router';
+import { useAuthStore } from '../store/useAuthStore';
 
 
 const router = useRouter();
+const authsotre = useAuthStore();
 
 const redirectLogin = () => {
   router.push('/login');
@@ -12,6 +14,11 @@ const redirectLogin = () => {
 
 const redirectSignUp = () => {
   router.push('/sign-up')
+}
+
+const logOut = () => {
+  // TODO: 로그아웃 구현시 작업 계속
+  authsotre.clearAuthStore();
 }
 
 </script>
@@ -27,14 +34,21 @@ const redirectSignUp = () => {
 
     <div class="header-actions">
       <button
+      v-if="!authsotre.isLoggedIn"
         class="btn btn-small btn-outline"
         @click="redirectLogin()"
         >로그인</button>
 
-      <button 
+      <button
+      v-if="!authsotre.isLoggedIn" 
       class="btn btn-small"
       @click="redirectSignUp()"
       >회원가입</button>
+
+      <button
+      v-if="authsotre.isLoggedIn"
+      class="btn btn-small"
+      @click="logOut">로그아웃</button>
     </div>
   </header>
 </template>
