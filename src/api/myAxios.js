@@ -17,5 +17,7 @@ const myAxios = axios.create({
   withCredentials : true,
 });
 
+// TODO: 인터셉터 처리 22일 진행.
+
 // 자바스크립트에서 그 내부에 있는 객체, 함수, 변수를 외부에 내보내고 싶을 때에는 반드시 export 처리를 해줘야함.
 export default myAxios;
