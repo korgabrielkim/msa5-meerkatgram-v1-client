@@ -1,0 +1,24 @@
+{
+  // 디버깅 모드를 사용하기 위해 필요한 코드
+  // node.js만 디버깅 모드로 사용은 가능하지만 vscode 전체에서 디버깅 모드를 사용하기 위해서는 해당 코드가 필요함. 
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Chrome vue",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      // sourceMaps은 vue가 작동하는데 지도를 걸어두는 기능을 한다고 함.
+      "sourceMaps": true, 
+      "trace": true,
+      "skipFiles": [
+        "${workspaceFolder}/node_modules/**",
+        "**/@vite/**"
+      ]
+    }
+  ]
+}
